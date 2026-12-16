@@ -2,7 +2,7 @@ import Testing
 @testable import SwiftUIVideoExporter
 import SwiftUI
 
-@Test func progressCallback() async throws {
+@Test @MainActor func progressCallback() async throws {
     var values: [Double] = []
     let url = try await SwiftUIVideoExporter.export(
         duration: 2,
