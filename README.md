@@ -1,30 +1,44 @@
 # SwiftUIVideoExporter
 
-SwiftUIVideoExporter is a Swift package that captures frames from a SwiftUI view and exports them as a video file. This utility uses **AVFoundation** to write frames and supports iOS and macOS.
+Render a SwiftUI view at each frame of a video and save it as an MP4, MOV, or M4V file.
 
-## Features
-- Render SwiftUI views at custom sizes and frame rates
-- Encode videos as `.mp4`, `.mov`, or `.m4v`
-- Track progress of the export process in ~10% increments
+## Installation
 
-## Usage
+Use Swift 6.1 or later and target iOS 17 or macOS 14 or later. In Xcode, add
+[SwiftUIVideoExporter](https://github.com/lynns-lab/SwiftUIVideoExporter)
+as a Swift package dependency and link the `SwiftUIVideoExporter` product.
+
+## Export a video
+
+The frame closure receives the elapsed time in seconds. Use it to draw each
+frame. This example renders a five-second countdown at 30 frames per second.
+
 ```swift
+import AVFoundation
+import SwiftUI
 import SwiftUIVideoExporter
 
-let url = try await SwiftUIVideoExporter.export(
-    duration: 5,
-    fps: 30,
-    renderSize: CGSize(width: 1920, height: 1080),
-    displayScale: UIScreen.main.scale,
-    // called about every 10% of the export
-    progress: { value in
-        print("progress", value)
+func exportCountdown() async throws -> URL {
+    try await SwiftUIVideoExporter.export(
+        duration: 5,
+        fps: 30,
+        renderSize: CGSize(width: 1920, height: 1080),
+        displayScale: 1,
+        progress: { print($0) }
+    ) { time in
+        Text(String(5 - Int(time)))
+            .font(.system(size: 240))
+            .foregroundStyle(.white)
+            .frame(width: 1920, height: 1080)
+            .background(.black)
     }
-) { time in
-    // Build your frame here
-    MyAnimatedView(time: time)
 }
 ```
+
+The progress callback receives values from 0 to 1 on the main actor.
+The returned URL points to a temporary file. Move or copy it if you want
+to keep the video. To change the default MP4 format, pass `fileType: .mov`
+or `fileType: .m4v` before `displayScale`.
 
 ## Apps Using
 
