@@ -14,6 +14,7 @@ The frame closure receives the elapsed time in seconds. Use it to draw each
 frame. This example renders a five-second countdown at 30 frames per second.
 
 ```swift
+import AVFoundation
 import SwiftUI
 import SwiftUIVideoExporter
 
